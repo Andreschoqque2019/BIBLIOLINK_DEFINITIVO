@@ -1,0 +1,107 @@
+<app-navegacion></app-navegacion>
+
+<main class="page-shell">
+  <header class="page-heading">
+    <span class="eyebrow">SOLICITUD DE PRESTAMO</span>
+    <h1>ElIJE UN LIBRO QUE MEJOR TE GUSTE</h1>
+    <p>COMPLETA LOS DATOS PARA REALIZAR LA SOLICITUD</p>
+  </header>
+
+  <div class="loan-layout">
+    <form class="surface-card loan-form" (ngSubmit)="prepararRevision()">
+      <div class="form-section-heading">
+        <span>1</span>
+        <div>
+          <h2>LIBRO</h2>
+          <p>SELECCION EL LIBRO QUE BUSCAS</p>
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label class="form-label" for="libro">LIBROS DISPONIBLES</label>
+        <select id="libro" class="form-select" [(ngModel)]="prestamo.libro" name="libro" required>
+          <option value="" disabled>LIBROS..</option>
+          <option *ngFor="let l of librosService.libros()" [value]="l.titulo">{{ l.titulo }}</option>
+        </select>
+      </div>
+
+      <fieldset class="duration-fieldset">
+        <legend class="form-label">TIEMPO DE PRESTAMO</legend>
+        <div class="duration-options">
+          <label [class.selected]="duracion === 7">
+            <input type="radio" name="duracion" [(ngModel)]="duracion" [value]="7">
+            <strong>7 días</strong><span>TIEMPO BREVE</span>
+          </label>
+          <label [class.selected]="duracion === 14">
+            <input type="radio" name="duracion" [(ngModel)]="duracion" [value]="14">
+            <strong>14 días</strong><span>TIEMPO MEDIANO</span>
+          </label>
+          <label [class.selected]="duracion === 21">
+            <input type="radio" name="duracion" [(ngModel)]="duracion" [value]="21">
+            <strong>21 días</strong><span>TIEMPO TARDADO</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <div class="form-divider"></div>
+
+      <div class="form-section-heading">
+        <span>2</span>
+        <div>
+          <h2>DATOS</h2>
+          <p>RELLENA LOS DATOS SOLICITADOS</p>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="dni">DNI</label>
+        <input id="dni" type="text" inputmode="numeric" class="form-control" [(ngModel)]="prestamo.dni" name="dni" placeholder="ejemplo: 61226191" autocomplete="off" required>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="nombrePrestamo">NOMBRE</label>
+          <input id="nombrePrestamo" type="text" class="form-control" [(ngModel)]="prestamo.nombre" name="nombre" placeholder="OCHUPE" autocomplete="given-name" required>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="apellidoPrestamo">APELLIDO</label>
+          <input id="apellidoPrestamo" type="text" class="form-control" [(ngModel)]="prestamo.apellido" name="apellido" placeholder="OCHUPE" autocomplete="family-name" required>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary review-button">
+        ENVIAR SOLICITUD<span aria-hidden="true">→</span>
+      </button>
+    </form>
+
+  </div>
+</main>
+
+<button id="abrirRevisionPrestamo" type="button" class="visually-hidden" data-bs-toggle="modal" data-bs-target="#revisionPrestamoModal" tabindex="-1" aria-hidden="true"></button>
+
+<div class="modal fade" id="revisionPrestamoModal" tabindex="-1" aria-labelledby="revisionPrestamoTitulo" aria-describedby="revisionPrestamoDescripcion" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow">REVISION DE DATOS</span>
+          <h2 class="modal-title fs-3 mt-1" id="revisionPrestamoTitulo">REVISA TU SOLICITUD</h2>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body" id="revisionPrestamoDescripcion">
+        <div class="review-book"><span aria-hidden="true">B</span><strong>{{ prestamo.libro }}</strong></div>
+        <dl class="review-list">
+          <div><dt>LECTOR</dt><dd>{{ prestamo.nombre }} {{ prestamo.apellido }}</dd></div>
+          <div><dt>DNI</dt><dd>{{ prestamo.dni }}</dd></div>
+          <div><dt>DURACION</dt><dd>{{ duracion }} días</dd></div>
+          <div><dt>DEVOLUCION</dt><dd>{{ fechaDevolucion | date:'dd/MM/yyyy' }}</dd></div>
+        </dl>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">VOLVER</button>
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal" (click)="registrarPrestamo()">CONFIRMAR PRESTAMO</button>
+      </div>
+    </div>
+  </div>
+</div>

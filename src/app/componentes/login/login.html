@@ -1,0 +1,63 @@
+<main class="auth-page">
+  <section class="auth-story" aria-labelledby="auth-story-title">
+    <a class="auth-brand" href="/registro" aria-label="Bibliolink, inicio">
+      <span class="brand-logo" aria-hidden="true">
+        <img src="OIT.png" alt="">
+      </span>
+      <span>Bibliolink<small>BIlIOLINK</small></span>
+    </a>
+    <div class="story-copy">
+      <h1 id="auth-story-title">BIBLIOLINK</h1>
+      <p>LUGAR DONDE PODRAS RESERVAR SOLICITUD PRESTAMOS DE LIBROS</p>
+    </div>
+  </section>
+  <section class="auth-form-panel" aria-labelledby="auth-title">
+    <div class="auth-form-wrap">
+      <div class="mode-switch" aria-label="Elegí cómo continuar">
+        <button type="button" [class.active]="modo === 'login'" (click)="cambiarModo('login')">INGRESAR</button>
+        <button type="button" [class.active]="modo === 'registro'" (click)="cambiarModo('registro')">CREAR CUENTA</button>
+        <button type="button" class="admin-mode-button" [class.active]="modo === 'admin'" (click)="cambiarModo('admin')">ADMIN</button>
+      </div>
+
+      <div class="auth-heading">
+        <span class="eyebrow">{{ esAdmin ? 'ACCESO RESTRINGIDO' : (esRegistro ? 'UNETE A BIBLIOLINK' : 'QUE BUENO VOLVER A VERTE') }}</span>
+        <h2 id="auth-title">{{ esAdmin ? 'PANEL ADMINISTRATIVO' : (esRegistro ? 'CREA UNA CUENTA' : 'INICIA SESION') }}</h2>
+        <p *ngIf="esAdmin">Ingresá las credenciales asignadas al personal de la biblioteca.</p>
+      </div>
+
+      <form (ngSubmit)="Irinicio()" novalidate>
+        <div class="mb-3" *ngIf="esRegistro">
+          <label class="form-label" for="nombre">NOMBRE</label>
+          <input id="nombre" type="text" class="form-control" [(ngModel)]="nombre" name="nombre" placeholder="ejemplo: ESTEFANO OCHUPE" autocomplete="name">
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label" for="correo">CORREO</label>
+          <input id="correo" type="email" class="form-control" [(ngModel)]="correo" name="correo" [placeholder]="esAdmin ? 'admin@bibliolink.com' : 'ejemplo: estefano@gmail.com'" autocomplete="email">
+        </div>
+
+        <div class="mb-3">
+          <div class="label-row">
+            <label class="form-label mb-0" for="contrasena">CONTRASEÑA</label>
+            <span *ngIf="!esAdmin">MINIMO 6 CARACTERES</span>
+          </div>
+          <input id="contrasena" type="password" class="form-control" [(ngModel)]="contrasena" name="contrasena" [placeholder]="esAdmin ? 'Contraseña administrativa' : 'ejemplo: adminOchupe123'" [autocomplete]="esRegistro ? 'new-password' : 'current-password'">
+        </div>
+
+        <div *ngIf="esAdmin" class="admin-access-note">
+          <strong>¿Qué vas a poder hacer?</strong>
+          <span>Registrar, editar y eliminar libros del catálogo.</span>
+        </div>
+
+        <div *ngIf="mensajeError" class="error-message" role="alert" aria-live="polite">
+          <span aria-hidden="true">!</span>{{ mensajeError }}
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100 auth-submit">
+          {{ esAdmin ? 'ENTRAR AL PANEL' : (esRegistro ? 'CREAR CUENTA' : 'INGRESAR') }}
+          <span aria-hidden="true">→</span>
+        </button>
+      </form>
+    </div>
+  </section>
+</main>

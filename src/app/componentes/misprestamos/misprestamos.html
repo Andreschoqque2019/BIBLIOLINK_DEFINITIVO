@@ -1,0 +1,109 @@
+<app-navegacion></app-navegacion>
+
+<main class="page-shell">
+  <header class="loans-header">
+    <div class="page-heading mb-0">
+      <h1>MIS PRESTAMOS</h1>
+      <p>Consulta tus prestamos solicitados</p>
+    </div>
+    <a routerLink="/prestamos" class="btn btn-primary">IR POR OTRO LIBRO</a>
+  </header>
+
+  <section *ngIf="prestamos().length > 0" class="summary-grid" aria-label="Resumen de préstamos">
+    <article class="summary-card primary-summary">
+      <span>PRESTAMOS ACTIVOS</span>
+      <strong>{{ prestamos().length }}</strong>
+      <small>Todos tus libros en un solo lugar</small>
+    </article>
+    <article class="summary-card">
+      <span>Próxima devolución</span>
+      <strong>{{ prestamos()[0].fechaDevolucion | date:'dd/MM' }}</strong>
+      <small>{{ prestamos()[0].libro }}</small>
+    </article>
+    <article class="summary-card">
+      <span>Estado general</span>
+      <strong class="status-ok">Al día</strong>
+      <small>Sin devoluciones vencidas</small>
+    </article>
+  </section>
+
+  <section *ngIf="prestamos().length === 0" class="surface-card empty-state loans-empty">
+    <div class="empty-books" aria-hidden="true"><span></span><span></span><span></span></div>
+    <span class="eyebrow">ESTANTE ESPERANDO </span>
+    <h2>Todavía no tienes préstamos</h2>
+    <p>Explorá el catalogo y elegí una historia para comenzar.</p>
+    <a routerLink="/prestamos" class="btn btn-primary mt-2">Encontrar mi próximo libro</a>
+  </section>
+
+  <section *ngIf="prestamos().length > 0" class="loans-section" aria-labelledby="prestamos-activos-titulo">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">En tu poder</span>
+        <h2 id="prestamos-activos-titulo">Préstamos activos</h2>
+      </div>
+      <span class="updated-label">Actualizado ahora</span>
+    </div>
+
+    <div class="surface-card table-wrap d-none d-md-block">
+      <table class="table loan-table mb-0">
+        <thead>
+          <tr>
+            <th>Libro</th>
+            <th>Solicitud</th>
+            <th>Duración</th>
+            <th>Devolución</th>
+            <th><span class="visually-hidden">Acciones</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of prestamos(); let i = index">
+            <td>
+              <div class="book-cell"><span aria-hidden="true">{{ i + 1 }}</span><strong>{{ p.libro }}</strong></div>
+            </td>
+            <td>{{ p.fecha | date:'dd/MM/yyyy' }}</td>
+            <td>{{ p.duracion }} días</td>
+            <td><span class="date-pill">{{ p.fechaDevolucion | date:'dd/MM/yyyy' }}</span></td>
+            <td>
+              <button type="button" class="detail-button" data-bs-toggle="modal" data-bs-target="#detallePrestamoModal" (click)="seleccionarPrestamo(p)">Ver detalle</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="mobile-loans d-md-none">
+      <article class="surface-card mobile-loan" *ngFor="let p of prestamos(); let i = index">
+        <div class="mobile-book"><span aria-hidden="true">{{ i + 1 }}</span><div><small>Libro en préstamo</small><h3>{{ p.libro }}</h3></div></div>
+        <div class="mobile-date"><span>Devolución</span><strong>{{ p.fechaDevolucion | date:'dd/MM/yyyy' }}</strong></div>
+        <button type="button" class="btn btn-outline-primary w-100" data-bs-toggle="modal" data-bs-target="#detallePrestamoModal" (click)="seleccionarPrestamo(p)">Ver todos los datos</button>
+      </article>
+    </div>
+  </section>
+</main>
+
+<div class="modal fade" id="detallePrestamoModal" tabindex="-1" aria-labelledby="detallePrestamoTitulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" *ngIf="prestamoSeleccionado as p">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow">Detalle del prestamo</span>
+          <h2 class="modal-title fs-3 mt-1" id="detallePrestamoTitulo">{{ p.libro }}</h2>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        <div class="loan-status"><span aria-hidden="true">✓</span> Préstamo activo</div>
+        <dl class="detail-list">
+          <div><dt>Lector</dt><dd>{{ p.nombre }} {{ p.apellido }}</dd></div>
+          <div><dt>DNI</dt><dd>{{ p.dni }}</dd></div>
+          <div><dt>Fecha de solicitud</dt><dd>{{ p.fecha | date:'dd/MM/yyyy' }}</dd></div>
+          <div><dt>Duración</dt><dd>{{ p.duracion }} días</dd></div>
+          <div class="return-detail"><dt>Devolución</dt><dd>{{ p.fechaDevolucion | date:'dd/MM/yyyy' }}</dd></div>
+        </dl>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Entendido</button>
+      </div>
+    </div>
+  </div>
+</div>

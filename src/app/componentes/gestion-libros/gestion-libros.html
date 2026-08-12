@@ -1,0 +1,196 @@
+<app-navegacion></app-navegacion>
+
+<main class="page-shell">
+  <header class="admin-header">
+    <div class="page-heading mb-0">
+      <span class="eyebrow">PANEL ADMIN</span>
+      <h1>GESTION DE LIBROS</h1>
+      <p>ADMINISTRA LOS LIBROS DE BIBLIOLINK</p>
+    </div>
+    <div class="catalog-count">
+      <strong>{{ librosService.libros().length }}</strong>
+      <span>LIBROS ACTIVOS</span>
+    </div>
+  </header>
+
+  <section class="admin-capabilities" aria-labelledby="capacidades-admin-titulo">
+    <div class="capabilities-heading">
+      <span class="eyebrow">MODO ADMIN</span>
+      <h2 id="capacidades-admin-titulo">ACCIONES DISPONIBLES</h2>
+    </div>
+    <div class="capability-grid">
+      <article>
+        <span class="capability-number">01</span>
+        <div><strong>AGREGAR LIBROS</strong><p>REGISTRA NUEVOS LIBROS</p></div>
+      </article>
+      <article>
+        <span class="capability-number">02</span>
+        <div><strong>EDITAR LIBROS</strong><p>ACTUALIZA SUS DATOS</p></div>
+      </article>
+      <article>
+        <span class="capability-number">03</span>
+        <div><strong>ELIMINAR LIBROS</strong><p>RETIRA LIBROS DEL CATALOGO</p></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="surface-card add-book" aria-labelledby="agregar-libro-titulo">
+    <div>
+      <span class="eyebrow">NUEVO LIBRO</span>
+      <h2 id="agregar-libro-titulo">AGREGAR LIBRO</h2>
+      <p>COMPLETA LOS DATOS DEL LIBRO</p>
+    </div>
+    <div class="add-control">
+      <div class="book-fields">
+        <div>
+          <label class="form-label" for="nuevoLibro">TITULO</label>
+          <input id="nuevoLibro" type="text" class="form-control" [(ngModel)]="nuevoLibro" placeholder="EJEMPLO: RAYUELA">
+        </div>
+        <div>
+          <label class="form-label" for="nuevoGenero">GENERO</label>
+          <input id="nuevoGenero" type="text" class="form-control" [(ngModel)]="nuevoGenero" placeholder="EJEMPLO: FANTASIA">
+        </div>
+        <div>
+          <label class="form-label" for="nuevaCategoria">CATEGORIA</label>
+          <input id="nuevaCategoria" type="text" class="form-control" [(ngModel)]="nuevaCategoria" placeholder="EJEMPLO: NOVELA" (keyup.enter)="agregar()">
+        </div>
+      </div>
+      <button class="btn btn-primary" type="button" (click)="agregar()" [disabled]="!nuevoLibro.trim() || !nuevoGenero.trim() || !nuevaCategoria.trim()">AGREGAR LIBRO</button>
+    </div>
+  </section>
+
+  <section class="catalog-admin" aria-labelledby="catalogo-admin-titulo">
+    <div class="section-title">
+      <div>
+        <span class="eyebrow">CATALOGO ACTUAL</span>
+        <h2 id="catalogo-admin-titulo">LIBROS DISPONIBLES</h2>
+      </div>
+      <span class="status-label"><i></i> CATALOGO ACTIVO</span>
+    </div>
+
+    <div *ngIf="librosService.libros().length > 0" class="admin-list surface-card">
+      <article class="admin-book" *ngFor="let libro of librosService.libros(); let i = index">
+        <img class="mini-cover" [src]="libro.imagenUrl" [alt]="'Portada de ' + libro.titulo" (error)="usarImagenAlternativa($event)">
+        <div class="admin-book-info">
+          <h3>{{ libro.titulo }}</h3>
+          <div class="book-meta">
+            <span>{{ libro.genero }}</span>
+            <span>{{ libro.categoria }}</span>
+          </div>
+        </div>
+        <span class="book-id">ID {{ libro.id }}</span>
+        <div class="book-actions">
+          <button
+            type="button"
+            class="edit-button"
+            data-bs-toggle="modal"
+            data-bs-target="#editarLibroModal"
+            (click)="prepararEdicion(libro)"
+            [attr.aria-label]="'Editar ' + libro.titulo"
+          >
+            EDITAR
+          </button>
+          <button
+            type="button"
+            class="delete-button"
+            data-bs-toggle="modal"
+            data-bs-target="#eliminarLibroModal"
+            (click)="prepararEliminacion(libro.id, libro.titulo)"
+            [attr.aria-label]="'Eliminar ' + libro.titulo"
+          >
+            ELIMINAR
+          </button>
+        </div>
+      </article>
+    </div>
+
+    <div *ngIf="librosService.libros().length === 0" class="surface-card empty-state">
+      <div class="empty-state-icon" aria-hidden="true">B</div>
+      <h3>NO HAY LIBROS REGISTRADOS</h3>
+      <p class="text-muted">AGREGA UN LIBRO O RESTAURA EL CATALOGO</p>
+      <button class="btn btn-outline-primary mt-2" type="button" data-bs-toggle="modal" data-bs-target="#restaurarCatalogoModal">RESTAURAR CATALOGO</button>
+    </div>
+  </section>
+</main>
+
+<div class="modal fade" id="editarLibroModal" tabindex="-1" aria-labelledby="editarLibroTitulo" aria-describedby="editarLibroDescripcion" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow">ACTUALIZAR DATOS</span>
+          <h2 class="modal-title fs-3 mt-1" id="editarLibroTitulo">EDITAR LIBRO</h2>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body" id="editarLibroDescripcion">
+        <div class="mb-3">
+          <label class="form-label" for="tituloEditado">TITULO</label>
+          <input id="tituloEditado" type="text" class="form-control" [(ngModel)]="tituloEditado">
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="generoEditado">GENERO</label>
+            <input id="generoEditado" type="text" class="form-control" [(ngModel)]="generoEditado">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="categoriaEditada">CATEGORIA</label>
+            <input id="categoriaEditada" type="text" class="form-control" [(ngModel)]="categoriaEditada">
+          </div>
+        </div>
+        <p class="edit-note mb-0">LA PORTADA Y EL ID NO CAMBIARAN</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">CANCELAR</button>
+        <button
+          type="button"
+          class="btn btn-primary"
+          data-bs-dismiss="modal"
+          (click)="guardarEdicion()"
+          [disabled]="!tituloEditado.trim() || !generoEditado.trim() || !categoriaEditada.trim()"
+        >
+          GUARDAR CAMBIOS
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="eliminarLibroModal" tabindex="-1" aria-labelledby="eliminarLibroTitulo" aria-describedby="eliminarLibroDescripcion" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title fs-3" id="eliminarLibroTitulo">ELIMINAR LIBRO</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body" id="eliminarLibroDescripcion">
+        <div class="danger-symbol" aria-hidden="true">!</div>
+        <p>VAS A ELIMINAR <strong>“{{ libroAEliminar?.titulo }}”</strong></p>
+        <p class="text-muted mb-0">EL LIBRO YA NO ESTARA DISPONIBLE</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">CANCELAR</button>
+        <button type="button" class="btn btn-danger" data-bs-dismiss="modal" (click)="eliminar()">ELIMINAR</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="restaurarCatalogoModal" tabindex="-1" aria-labelledby="restaurarCatalogoTitulo" aria-describedby="restaurarCatalogoDescripcion" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title fs-3" id="restaurarCatalogoTitulo">RESTAURAR CATALOGO</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body" id="restaurarCatalogoDescripcion">
+        <p>SE RECUPERARAN LOS TRES LIBROS INICIALES</p>
+        <div class="restore-preview">Cien Años de Soledad · El Principito · Don Quijote de la Mancha</div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">CANCELAR</button>
+        <button type="button" class="btn btn-primary" data-bs-dismiss="modal" (click)="resetear()">RESTAURAR</button>
+      </div>
+    </div>
+  </div>
+</div>

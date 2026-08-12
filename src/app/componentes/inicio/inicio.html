@@ -1,0 +1,73 @@
+<app-navegacion></app-navegacion>
+<main class="page-shell">
+  <section id="catalogo" class="catalog-section" aria-labelledby="catalog-title">
+    <div class="section-heading">
+      <div>
+        <span class="eyebrow">CATALOGO DE BIBLIOLINK · {{ librosService.libros().length }} DISPONIBLES</span>
+        <h2 id="catalog-title">LIBROS POPULARES</h2>
+        <p>ELIJE UN LIBRO PARA TI</p>
+      </div>
+      <a routerLink="/prestamos" class="catalog-link">SOLICITAR PRESTAMO <span aria-hidden="true">→</span></a>
+    </div>
+
+    <div class="book-grid">
+      <article class="book-card" *ngFor="let libro of librosService.libros(); let i = index">
+        <img class="book-cover-image" [src]="libro.imagenUrl" [alt]="'Portada de ' + libro.titulo" (error)="usarImagenAlternativa($event)">
+        <div class="book-info">
+          <span class="availability"><i></i> DISPONIBLE</span>
+          <h3>{{ libro.titulo }}</h3>
+          <div class="book-tags">
+            <span>{{ libro.genero }}</span>
+            <span>{{ libro.categoria }}</span>
+          </div>
+          <p>{{ descripcionLibro(libro) }}</p>
+          <button
+            type="button"
+            class="book-detail"
+            data-bs-toggle="modal"
+            data-bs-target="#detalleLibroModal"
+            (click)="seleccionarLibro(libro)"
+          >
+            DETALLE <span aria-hidden="true">↗</span>
+          </button>
+        </div>
+      </article>
+    </div>
+
+    <div *ngIf="librosService.libros().length === 0" class="surface-card empty-state">
+      <div class="empty-state-icon" aria-hidden="true">B</div>
+      <h3>EL CATALOGO SE RENUEVA CONSTANTEMENTE</h3>
+    </div>
+  </section>
+</main>
+
+<div class="modal fade" id="detalleLibroModal" tabindex="-1" aria-labelledby="detalleLibroTitulo" aria-describedby="detalleLibroDescripcion" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" *ngIf="libroSeleccionado as libro">
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow">RESUMEN</span>
+          <h2 class="modal-title fs-3 mt-1" id="detalleLibroTitulo">{{ libro.titulo }}</h2>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        <img class="detail-cover" [src]="libro.imagenUrl" [alt]="'Portada de ' + libro.titulo" (error)="usarImagenAlternativa($event)">
+        <div class="detail-availability"><span aria-hidden="true">✓</span> DiSPONIBLE</div>
+        <div class="book-tags detail-tags">
+          <span>{{ libro.genero }}</span>
+          <span>{{ libro.categoria }}</span>
+        </div>
+        <p id="detalleLibroDescripcion" class="detail-description">{{ descripcionLibro(libro) }}</p>
+        <div class="detail-note">
+          <strong>ElIJE TU LIBRO</strong>
+          <span>PUEDES SOLICITARLO POR 7, 14 o 21 DIAS</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-primary" data-bs-dismiss="modal">VOLVER</button>
+        <a routerLink="/prestamos" class="btn btn-primary" data-bs-dismiss="modal">IR A PRESTAMOS</a>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,35 @@
+<nav class="navbar navbar-expand-lg sticky-top" aria-label="Navegación principal">
+  <div class="container">
+    <a class="navbar-brand fw-bold" routerLink="/inicio">
+      <span class="brand-logo" aria-hidden="true">
+        <img src="OIT.png" alt="">
+      </span>
+      <span>Bibliolink<small>Biblioteca digital</small></span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item">
+          <a class="nav-link px-3" routerLink="/inicio" routerLinkActive="active">INICIO</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link px-3" routerLink="/prestamos" routerLinkActive="active">SOLICITAR</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link px-3" routerLink="/mis-prestamos" routerLinkActive="active">MIS PRESTAMOS</a>
+        </li>
+        <!--si es admin es verdadero muestrale este enlace-->
+        <li *ngIf="authService.esAdmin()" class="nav-item">
+          <a class="nav-link px-3" routerLink="/administracion" routerLinkActive="active">ADMINISTRACION</a>
+        </li>
+        <li class="nav-item logout-item">
+          <button type="button" class="logout-button" (click)="salir()" aria-label="Cerrar sesión y volver al ingreso">
+            <span aria-hidden="true">↗</span> SALIR
+          </button>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
